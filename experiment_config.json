@@ -1,0 +1,88 @@
+{
+    "channel_labels": {
+        "01": "cell_death",
+        "02": "t_cells",
+        "03": "brightfield",
+        "04": "tumor"
+    },
+    "channel_labels_0h": {
+        "01": "cell_death",
+        "02": "t_cells",
+        "03": "tumor"
+    },
+    "row_groups": {
+        "r02": "only_tumor",
+        "r03": "tumor_plus_mock_t_cell",
+        "r04": "tumor_plus_gp100_t_cell",
+        "r05": "only_t_cell"
+    },
+    "row_t_cell_types": {
+        "r02": "none",
+        "r03": "mock",
+        "r04": "gp100",
+        "r05": "see_columns"
+    },
+    "position_selection": {
+        "r02": [
+            "c02",
+            "c03",
+            "c04",
+            "c05",
+            "c06",
+            "c07",
+            "c08",
+            "c09",
+            "c10"
+        ],
+        "r03": [
+            "c02",
+            "c03",
+            "c04",
+            "c05",
+            "c06",
+            "c07",
+            "c08",
+            "c09",
+            "c10"
+        ],
+        "r04": [
+            "c02",
+            "c03",
+            "c04",
+            "c05",
+            "c06",
+            "c07",
+            "c08",
+            "c09",
+            "c10"
+        ]
+    },
+    "fallback_rules": {
+        "only_t_cell": {
+            "source_row": "r04",
+            "note": "Uses tumor mask from r04 for only_t_cell wells"
+        }
+    },
+    "comparisons": [
+        {
+            "name": "Death_Intensity_48h",
+            "metric": "death_intensity_mean",
+            "filename": "tumor_death_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "tumor_plus_mock_t_cell",
+                "tumor_plus_gp100_t_cell"
+            ]
+        },
+        {
+            "name": "Tcell_Residence_Inside_Fraction_48h",
+            "metric": "inside_fraction",
+            "filename": "tcell_residence_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "tumor_plus_mock_t_cell",
+                "tumor_plus_gp100_t_cell"
+            ]
+        }
+    ]
+}

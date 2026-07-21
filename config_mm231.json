@@ -1,0 +1,42 @@
+{
+    "channel_labels": {
+        "01": "cell_death",
+        "02": "tumor",
+        "03": "t_cells"
+    },
+    "channel_labels_0h": {
+        "01": "cell_death",
+        "02": "tumor",
+        "03": "t_cells"
+    },
+    "row_groups": {
+        "r02": "only_tumor",
+        "r03": "tumor_plus_mock_t_cell",
+        "r04": "tumor_plus_ropn1_t_cell",
+        "r05": "only_t_cell"
+    },
+    "well_groups": {},
+    "row_t_cell_types": {
+        "r02": "none",
+        "r03": "mock",
+        "r04": "ropn1",
+        "r05": "none"
+    },
+    "position_selection": {},
+    "comparisons": [
+        {
+            "name": "ROPN1_vs_Mock_Death_48h",
+            "metric": "death_intensity_mean",
+            "filename": "tumor_death_metrics.csv",
+            "time_hours": 48,
+            "groups": ["only_tumor", "tumor_plus_mock_t_cell", "tumor_plus_ropn1_t_cell"]
+        },
+        {
+            "name": "ROPN1_vs_Mock_Infiltration_48h",
+            "metric": "inside_fraction",
+            "filename": "tcell_residence_metrics.csv",
+            "time_hours": 48,
+            "groups": ["tumor_plus_mock_t_cell", "tumor_plus_ropn1_t_cell"]
+        }
+    ]
+}

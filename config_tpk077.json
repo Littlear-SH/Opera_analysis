@@ -1,0 +1,105 @@
+{
+    "channel_labels": {
+        "01": "cell_death",
+        "02": "tumor",
+        "03": "brightfield",
+        "04": "t_cells"
+    },
+    "channel_labels_0h": {
+        "01": "cell_death",
+        "02": "tumor",
+        "03": "brightfield",
+        "04": "t_cells"
+    },
+    "row_groups": {
+        "r02": "only_tumor",
+        "r03": "tumor_plus_cisplatin",
+        "r04": "tumor_plus_tils_10_1",
+        "r05": "tumor_plus_tils_20_1",
+        "r06": "tumor_plus_tils_30_1"
+    },
+    "well_groups": {},
+    "row_t_cell_types": {
+        "r02": "none",
+        "r03": "none",
+        "r04": "tils",
+        "r05": "tils",
+        "r06": "tils"
+    },
+    "position_selection": {
+        "r02": [],
+        "r03": [],
+        "r04": [],
+        "r05": [],
+        "r06": []
+    },
+    "comparisons": [
+        {
+            "name": "Cisplatin_Effect_48h",
+            "metric": "death_intensity_normalized",
+            "filename": "tumor_death_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "only_tumor",
+                "tumor_plus_cisplatin"
+            ]
+        },
+        {
+            "name": "TIL_Dose_Response_Death_48h",
+            "metric": "death_intensity_normalized",
+            "filename": "tumor_death_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "only_tumor",
+                "tumor_plus_tils_10_1",
+                "tumor_plus_tils_20_1",
+                "tumor_plus_tils_30_1"
+            ]
+        },
+        {
+            "name": "TIL_Dose_Response_Migration_Delta_48h",
+            "metric": "delta_migration",
+            "filename": "tcell_migration_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "tumor_plus_tils_10_1",
+                "tumor_plus_tils_20_1",
+                "tumor_plus_tils_30_1"
+            ]
+        },
+        {
+            "name": "TIL_Dose_Response_Migration_Delta_V2_48h",
+            "metric": "delta_migration_v2",
+            "filename": "tcell_migration_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "tumor_plus_tils_10_1",
+                "tumor_plus_tils_20_1",
+                "tumor_plus_tils_30_1"
+            ]
+        },
+        {
+            "name": "TIL_Dose_Response_Residence_Fraction_48h",
+            "metric": "inside_fraction",
+            "filename": "tcell_residence_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "tumor_plus_tils_10_1",
+                "tumor_plus_tils_20_1",
+                "tumor_plus_tils_20_1",
+                "tumor_plus_tils_30_1"
+            ]
+        },
+        {
+            "name": "TIL_Dose_Response_Residence_Density_48h",
+            "metric": "inside_density",
+            "filename": "tcell_residence_metrics.csv",
+            "time_hours": 48,
+            "groups": [
+                "tumor_plus_tils_10_1",
+                "tumor_plus_tils_20_1",
+                "tumor_plus_tils_30_1"
+            ]
+        }
+    ]
+}
