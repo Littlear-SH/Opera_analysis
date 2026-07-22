@@ -1,0 +1,146 @@
+{
+  "_comment": [
+    "Experiment definitions for all plot_*.py scripts.",
+    "Paths in 'root' are resolved relative to THIS file's directory.",
+    "To reuse the pipeline on a new dataset: copy this file, edit the roots and",
+    "the cohort entries, then run any plot script with --plot-config <yourfile>.json"
+  ],
+
+  "roots": {
+    "tpk":       "..",
+    "cell_line": "../../cell line"
+  },
+
+  "cohorts": {
+    "tpk": [
+      {
+        "id": "Patient #1",
+        "label": "Patient #1 (TPK039)",
+        "root": "tpk",
+        "dir": "260123 TPK039 co-culture SH",
+        "analysis_subdir": "analysis_output",
+        "color": "#457B9D",
+        "marker": "s",
+        "exclude": ["r06c07"],
+        "heatmap_well": "r04c07",
+        "groups": {
+          "til": "tumor_plus_tils_10_1",
+          "tumor_only": "only_tumor",
+          "cisplatin": "tumor_plus_cisplatin"
+        }
+      },
+      {
+        "id": "Patient #2",
+        "label": "Patient #2 (TPK072)",
+        "root": "tpk",
+        "dir": "260130 TPK072 co-culture SH",
+        "analysis_subdir": "analysis_output",
+        "color": "#2A9D8F",
+        "marker": "^",
+        "exclude": [],
+        "heatmap_well": "r04c02",
+        "groups": {
+          "til": "tumor_plus_tils_10_1",
+          "tumor_only": "only_tumor",
+          "cisplatin": "tumor_plus_cisplatin"
+        }
+      },
+      {
+        "id": "Patient #3",
+        "label": "Patient #3 (TPK077)",
+        "root": "tpk",
+        "dir": "260116 TPK077 co-culture SH",
+        "analysis_subdir": "analysis_output",
+        "color": "#E63946",
+        "marker": "o",
+        "exclude": ["r02c03", "r02c04", "r04c02", "r05c02", "r05c03", "r06c02"],
+        "heatmap_well": "r04c04",
+        "groups": {
+          "til": "tumor_plus_tils_10_1",
+          "tumor_only": "only_tumor",
+          "cisplatin": "tumor_plus_cisplatin"
+        }
+      }
+    ],
+
+    "cell_line": [
+      {
+        "id": "MM231",
+        "label": "MM231-ROPN1",
+        "root": "cell_line",
+        "dir": "250917 MM231 co-culture SH",
+        "analysis_subdir": "analysis_output",
+        "color": "#E76F51",
+        "marker": "D",
+        "exclude": [],
+        "groups": {
+          "til": "tumor_plus_ropn1_t_cell",
+          "mock": "tumor_plus_mock_t_cell",
+          "tumor_only": "only_tumor"
+        },
+        "conditions": [
+          {
+            "key": "mock",
+            "label": "Mock T cells",
+            "color": "#457B9D",
+            "wells": ["r03c07", "r03c08", "r03c09", "r03c11"]
+          },
+          {
+            "key": "tcr",
+            "label": "TCR T cells",
+            "color": "#E76F51",
+            "wells": ["r04c07", "r04c08", "r04c10", "r04c11"]
+          }
+        ]
+      },
+      {
+        "id": "BLM",
+        "label": "BLM-gp100",
+        "root": "cell_line",
+        "dir": "251114 BLM co-culture PB SH",
+        "analysis_subdir": "analysis_output_full_1788",
+        "color": "#8338EC",
+        "marker": "P",
+        "exclude": [],
+        "groups": {
+          "til": "tumor_plus_gp100_t_cell",
+          "mock": "tumor_plus_mock_t_cell",
+          "tumor_only": "only_tumor"
+        },
+        "conditions": [
+          {
+            "key": "mock",
+            "label": "Mock T cells",
+            "color": "#457B9D",
+            "wells": ["r03c07", "r03c08", "r03c09", "r03c10"]
+          },
+          {
+            "key": "tcr",
+            "label": "TCR T cells",
+            "color": "#8338EC",
+            "wells": ["r04c07", "r04c08", "r04c09", "r04c10"]
+          }
+        ]
+      }
+    ]
+  },
+
+  "output_dirs": {
+    "tpk":       "../Figure",
+    "cell_line": "../../cell line/Figure/comparison"
+  },
+
+  "timepoints": {
+    "tpk": {
+      "valid_hours": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 72, 96],
+      "max_hours": 97.0,
+      "ref_hour": 4.0
+    },
+    "cell_line": {
+      "valid_hours": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48],
+      "max_hours": 50.0,
+      "ref_hour": 4.0,
+      "snap_tolerance": 2.5
+    }
+  }
+}

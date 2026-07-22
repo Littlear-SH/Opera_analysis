@@ -29,24 +29,22 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from scipy.stats import sem as scipy_sem
 
-BASE   = Path(__file__).parent.parent
-OUTDIR = BASE / "Figure"
-OUTDIR.mkdir(parents=True, exist_ok=True)
 
-EXPERIMENTS = [
-    {"id": "Patient #1",
-     "path": BASE / "260123 TPK039 co-culture SH" / "analysis_output",
-     "color": "#457B9D", "marker": "s",
-     "exclude": {"r06c07"}},
-    {"id": "Patient #2",
-     "path": BASE / "260130 TPK072 co-culture SH" / "analysis_output",
-     "color": "#2A9D8F", "marker": "^",
-     "exclude": set()},
-    {"id": "Patient #3",
-     "path": BASE / "260116 TPK077 co-culture SH" / "analysis_output",
-     "color": "#E63946", "marker": "o",
-     "exclude": {"r02c03","r02c04","r04c02","r05c02","r05c03","r06c02"}},
-]
+import plot_config as pc
+
+COHORT = "tpk"
+
+# Populated from plot_config.json — see configure()
+EXPERIMENTS: list = []
+OUTDIR: Path = Path(".")
+
+
+def configure(config_path=None) -> None:
+    """Load experiment definitions from the JSON config."""
+    global EXPERIMENTS, OUTDIR
+    pc.set_config_path(config_path)
+    EXPERIMENTS = pc.load_cohort(COHORT)
+    OUTDIR = pc.get_outdir(COHORT)
 
 # 10:1 only
 RATIO_STYLE = {
@@ -298,17 +296,21 @@ def main():
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__)
+    pc.add_config_arg(ap)
     ap.add_argument("--mini", action="store_true",
-                    help="Use analysis_output_mini for TPK039 & TPK077")
-    ap.add_argument("--output-dir", default=None)
+                    help="Use analysis_output_mini instead of analysis_output")
+    ap.add_argument("--output-dir", default=None,
+                    help="Override the figure output directory")
     args = ap.parse_args()
+
+    configure(args.plot_config)
+
     if args.mini:
         for exp in EXPERIMENTS:
-            if exp["id"] in ("Patient #1", "Patient #3"):
-                exp["path"] = Path(str(exp["path"]).replace(
-                    "analysis_output", "analysis_output_mini"))
-        MAX_HOURS = 96.0
+            mini = Path(str(exp["path"]).replace("analysis_output", "analysis_output_mini"))
+            if mini.is_dir():
+                exp["path"] = mini
     if args.output_dir:
         OUTDIR = Path(args.output_dir)
         OUTDIR.mkdir(parents=True, exist_ok=True)

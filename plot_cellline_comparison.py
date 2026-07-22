@@ -16,41 +16,38 @@ import matplotlib.pyplot as plt
 from scipy.stats import sem as scipy_sem
 from matplotlib.lines import Line2D
 
-BASE_CL = Path(__file__).parent.parent.parent / "cell line"
-OUTDIR  = BASE_CL / "Figure" / "comparison"
-OUTDIR.mkdir(parents=True, exist_ok=True)
+import plot_config as pc
 
-EXPERIMENTS = [
-    {
-        "id":    "MM231",
-        "label": "MM231-ROPN1",
-        "path":  BASE_CL / "250917 MM231 co-culture SH" / "analysis_output",
-        "til_group": "tumor_plus_ropn1_t_cell",
-        "mock_group": "tumor_plus_mock_t_cell",
-        "color": "#E76F51",
-        "marker": "D",
-        "exclude": set(),
-    },
-    {
-        "id":    "BLM",
-        "label": "BLM-gp100",
-        "path":  BASE_CL / "251114 BLM co-culture PB SH" / "analysis_output_full_1788",
-        "til_group": "tumor_plus_gp100_t_cell",
-        "mock_group": "tumor_plus_mock_t_cell",
-        "color": "#8338EC",
-        "marker": "P",
-        "exclude": set(),
-    },
-]
+COHORT = "cell_line"
 
-VALID_HOURS = [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48]
-MAX_HOURS   = 50.0
+# Populated from plot_config.json — see configure()
+EXPERIMENTS: list = []
+OUTDIR: Path = Path(".")
+VALID_HOURS: list = []
+MAX_HOURS = 50.0
+SNAP_TOL  = 2.5
+
+
+def configure(config_path=None) -> None:
+    """Load experiment definitions and timepoint grid from the JSON config."""
+    global EXPERIMENTS, OUTDIR, VALID_HOURS, MAX_HOURS, SNAP_TOL
+    pc.set_config_path(config_path)
+    EXPERIMENTS = pc.load_cohort(COHORT)
+    # Scripts here refer to til_group / mock_group directly
+    for exp in EXPERIMENTS:
+        exp["til_group"]  = pc.group_of(exp, "til")
+        exp["mock_group"] = pc.group_of(exp, "mock")
+    OUTDIR = pc.get_outdir(COHORT)
+    tp = pc.get_timepoints(COHORT)
+    VALID_HOURS = tp["valid_hours"]
+    MAX_HOURS   = tp["max_hours"]
+    SNAP_TOL    = tp.get("snap_tolerance", 2.5)
 
 
 def snap_hour(h):
-    """Snap to nearest 4h grid point; accept within ±2.5h."""
+    """Snap to the nearest configured grid point, within SNAP_TOL hours."""
     nearest = min(VALID_HOURS, key=lambda v: abs(v - h))
-    return float(nearest) if abs(nearest - h) <= 2.5 else float("nan")
+    return float(nearest) if abs(nearest - h) <= SNAP_TOL else float("nan")
 
 
 def load_metric(exp, csv, group, metric):
@@ -244,10 +241,16 @@ COND_STYLE = {
     "tcr":  dict(ls="-",  lw=2.0, alpha=1.0),
     "mock": dict(ls="--", lw=1.4, alpha=0.75),
 }
-COND_LABEL = {
-    "tcr":  {"MM231": "TCR T cells", "BLM": "TCR T cells"},
-    "mock": {"MM231": "Mock T cells", "BLM": "Mock T cells"},
-}
+# Condition display names; overridable per experiment via the "conditions"
+# block in plot_config.json
+COND_LABEL_DEFAULT = {"tcr": "TCR T cells", "mock": "Mock T cells"}
+
+
+def cond_label(exp, cond):
+    for c in exp.get("conditions", []):
+        if c.get("key") == cond and c.get("label"):
+            return c["label"]
+    return COND_LABEL_DEFAULT.get(cond, cond)
 
 
 def _draw_migration_panel(ax, exp, title=True, legend_fs=8):
@@ -266,7 +269,7 @@ def _draw_migration_panel(ax, exp, title=True, legend_fs=8):
             continue
         g = sub.groupby("hours_bin")["chemotaxis_index"]
         smry = pd.DataFrame({"mean": g.mean(), "sem": g.sem().fillna(0)})
-        label = COND_LABEL[cond][exp["id"]]
+        label = cond_label(exp, cond)
         style = COND_STYLE[cond]
         plot_timecourse(ax, smry, exp["color"],
                         exp["marker"] if cond == "tcr" else "",
@@ -355,9 +358,14 @@ def fig_migration_index():
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--output-dir", default=None)
+    ap = argparse.ArgumentParser(description=__doc__)
+    pc.add_config_arg(ap)
+    ap.add_argument("--output-dir", default=None,
+                    help="Override the figure output directory")
     args = ap.parse_args()
+
+    configure(args.plot_config)
+
     if args.output_dir:
         OUTDIR = Path(args.output_dir)
         OUTDIR.mkdir(parents=True, exist_ok=True)

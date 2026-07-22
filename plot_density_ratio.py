@@ -25,40 +25,33 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.stats import sem as scipy_sem
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
-TPK_BASE = Path(__file__).parent.parent
-CL_BASE  = TPK_BASE.parent / "cell line"
-TPK_OUTDIR = TPK_BASE / "Figure"
-CL_OUTDIR  = CL_BASE  / "Figure" / "comparison"
-TPK_OUTDIR.mkdir(parents=True, exist_ok=True)
-CL_OUTDIR.mkdir(parents=True, exist_ok=True)
+import plot_config as pc
 
-# ── TPK experiment config ─────────────────────────────────────────────────────
-TPK_EXPERIMENTS = [
-    {"id": "Patient #1", "label": "Patient #1 (TPK039)",
-     "path": TPK_BASE / "260123 TPK039 co-culture SH" / "analysis_output",
-     "color": "#457B9D", "marker": "s"},
-    {"id": "Patient #2", "label": "Patient #2 (TPK072)",
-     "path": TPK_BASE / "260130 TPK072 co-culture SH" / "analysis_output",
-     "color": "#2A9D8F", "marker": "^"},
-    {"id": "Patient #3", "label": "Patient #3 (TPK077)",
-     "path": TPK_BASE / "260116 TPK077 co-culture SH" / "analysis_output",
-     "color": "#E63946", "marker": "o"},
-]
-
-# ── Cell line config ──────────────────────────────────────────────────────────
-CL_EXPERIMENTS = [
-    {"id": "MM231", "label": "MM231-ROPN1",
-     "path": CL_BASE / "250917 MM231 co-culture SH" / "analysis_output",
-     "color": "#E76F51", "marker": "D"},
-    {"id": "BLM",   "label": "BLM-gp100",
-     "path": CL_BASE / "251114 BLM co-culture PB SH" / "analysis_output_full_1788",
-     "color": "#8338EC", "marker": "P"},
-]
+# ── Experiment definitions (loaded from plot_config.json) ─────────────────────
+TPK_EXPERIMENTS: list = []
+CL_EXPERIMENTS: list  = []
+TPK_OUTDIR: Path = Path(".")
+CL_OUTDIR: Path  = Path(".")
+VALID_HOURS_CL: list = []
+MAX_HOURS_CL = 50.0
+SNAP_TOL_CL  = 2.5
 
 BIN_EDGES_TPK = [0,2,6,10,14,18,22,26,30,34,38,42,46,60,84,110,130]
-VALID_HOURS_CL = [0,4,8,12,16,20,24,28,32,36,40,44,48]
-MAX_HOURS_CL   = 50.0
+
+
+def configure(config_path=None) -> None:
+    """Load both cohorts and their output dirs from the JSON config."""
+    global TPK_EXPERIMENTS, CL_EXPERIMENTS, TPK_OUTDIR, CL_OUTDIR
+    global VALID_HOURS_CL, MAX_HOURS_CL, SNAP_TOL_CL
+    pc.set_config_path(config_path)
+    TPK_EXPERIMENTS = pc.load_cohort("tpk")
+    CL_EXPERIMENTS  = pc.load_cohort("cell_line")
+    TPK_OUTDIR = pc.get_outdir("tpk")
+    CL_OUTDIR  = pc.get_outdir("cell_line")
+    tp = pc.get_timepoints("cell_line")
+    VALID_HOURS_CL = tp["valid_hours"]
+    MAX_HOURS_CL   = tp["max_hours"]
+    SNAP_TOL_CL    = tp.get("snap_tolerance", 2.5)
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -70,7 +63,7 @@ def bin_hour_tpk(h):
 
 def snap_hour_cl(h):
     nearest = min(VALID_HOURS_CL, key=lambda v: abs(v-h))
-    return float(nearest) if abs(nearest-h) <= 2.5 else float("nan")
+    return float(nearest) if abs(nearest-h) <= SNAP_TOL_CL else float("nan")
 
 
 def summarise(df, hours_col="hours_bin", metric="density_ratio"):
@@ -234,6 +227,12 @@ def plot_cl_overlay():
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    pc.add_config_arg(ap)
+    args = ap.parse_args()
+    configure(args.plot_config)
+
     print("=== TPK patients ===")
     plot_tpk_overlay()
     plot_tpk_per_exp()

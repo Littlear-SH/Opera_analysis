@@ -39,6 +39,52 @@ python run_full_pipeline.py --base-dir /path/to/project --hs-subdir rawdata
 *   **Watershed**: `python watershed_generic.py ...`
 *   **Analysis**: `python analyze_tumor_death_generic.py ...`
 
+## Plotting on a New Dataset
+
+Analysis scripts (`*_generic.py`) take `--config` / `--base-dir`.
+Plotting scripts (`plot_*.py`) read their experiment definitions from
+**`plot_config.json`** instead of hard-coded paths.
+
+### Config layout
+```jsonc
+{
+  "roots":   { "tpk": "..", "cell_line": "../../cell line" },  // relative to the config file
+  "cohorts": {
+    "tpk": [
+      { "id": "Patient #1", "root": "tpk",
+        "dir": "260123 TPK039 co-culture SH",
+        "analysis_subdir": "analysis_output",
+        "color": "#457B9D", "marker": "s",
+        "exclude": ["r06c07"],                 // wells dropped from every plot
+        "heatmap_well": "r04c07",              // single-well spatiotemporal heatmap
+        "groups": { "til": "tumor_plus_tils_10_1", "tumor_only": "only_tumor" } }
+    ]
+  },
+  "output_dirs": { "tpk": "../Figure" },
+  "timepoints":  { "tpk": { "valid_hours": [0, 4, "…", 96], "max_hours": 97.0, "ref_hour": 4.0 } }
+}
+```
+
+### Reuse on a new experiment
+1. Copy `plot_config.json` → `my_experiment.json`
+2. Edit `roots`, the cohort entries (dir / colours / excluded wells / row-group names)
+   and the `timepoints` grid
+3. Validate that every path resolves:
+   ```bash
+   python plot_config.py --plot-config my_experiment.json
+   ```
+4. Run any plot script against it:
+   ```bash
+   python plot_tumor_killing_tils.py --plot-config my_experiment.json
+   ```
+
+### Config-driven scripts
+`plot_tumor_killing_tils.py`, `plot_chemotaxis_index.py`, `plot_density_ratio.py`,
+`plot_infiltration_tpk.py`, `plot_excess_killing_tpk.py`,
+`plot_cellline_comparison.py`, `plot_cellline_spatiotemporal_heatmap.py`
+
+Other `plot_*.py` scripts still define `EXPERIMENTS` inline and need manual edits.
+
 ## Output Structure
 ```
 analysis_output_generic/

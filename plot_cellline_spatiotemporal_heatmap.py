@@ -19,40 +19,27 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 from scipy import ndimage
 
-BASE_CL = Path(__file__).parent.parent.parent / "cell line"
-OUTDIR  = BASE_CL / "Figure" / "comparison"
-OUTDIR.mkdir(parents=True, exist_ok=True)
+import plot_config as pc
+
+COHORT = "cell_line"
+
+# Populated from plot_config.json — see configure()
+EXPERIMENTS: list = []
+OUTDIR: Path = Path(".")
+
+
+def configure(config_path=None) -> None:
+    """Load experiment definitions (incl. per-condition wells) from the config."""
+    global EXPERIMENTS, OUTDIR
+    pc.set_config_path(config_path)
+    EXPERIMENTS = pc.load_cohort(COHORT)
+    # This script reads the analysis dir as "adir"
+    for exp in EXPERIMENTS:
+        exp["adir"] = exp["path"]
+    OUTDIR = pc.get_outdir(COHORT)
 
 # ── Experiment config ─────────────────────────────────────────────────────────
 
-EXPERIMENTS = [
-    {
-        "id":    "MM231",
-        "label": "MM231 (ROPN1)",
-        "adir":  BASE_CL / "250917 MM231 co-culture SH" / "analysis_output",
-        "conditions": [
-            {"key": "mock", "label": "Mock T cells",
-             "wells": ["r03c07", "r03c08", "r03c09", "r03c11"],
-             "color": "#457B9D"},
-            {"key": "tcr",  "label": "ROPN1 TCR-T cells",
-             "wells": ["r04c07", "r04c08", "r04c10", "r04c11"],
-             "color": "#E76F51"},
-        ],
-    },
-    {
-        "id":    "BLM",
-        "label": "BLM (gp100)",
-        "adir":  BASE_CL / "251114 BLM co-culture PB SH" / "analysis_output_full_1788",
-        "conditions": [
-            {"key": "mock", "label": "Mock T cells",
-             "wells": ["r03c07", "r03c08", "r03c09", "r03c10"],
-             "color": "#457B9D"},
-            {"key": "tcr",  "label": "gp100 TCR-T cells",
-             "wells": ["r04c07", "r04c08", "r04c09", "r04c10"],
-             "color": "#8338EC"},
-        ],
-    },
-]
 
 MAX_HOURS   = 50.0
 STEP_HOURS  = 4.0          # keep only timepoints on the 4h grid
@@ -294,11 +281,16 @@ def make_figure_equalwidth():
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--output-dir", default=None)
+    ap = argparse.ArgumentParser(description=__doc__)
+    pc.add_config_arg(ap)
+    ap.add_argument("--output-dir", default=None,
+                    help="Override the figure output directory")
     ap.add_argument("--no-equalwidth", action="store_true",
                     help="Skip equal-width version")
     args = ap.parse_args()
+
+    configure(args.plot_config)
+
     if args.output_dir:
         OUTDIR = Path(args.output_dir)
         OUTDIR.mkdir(parents=True, exist_ok=True)

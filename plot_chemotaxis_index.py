@@ -13,22 +13,31 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.stats import sem as scipy_sem
 
-BASE   = Path(__file__).parent.parent
-OUTDIR = BASE / "Figure"
-OUTDIR.mkdir(parents=True, exist_ok=True)
+import plot_config as pc
 
-EXPERIMENTS = [
-    {"id": "Patient #1", "path": BASE / "260123 TPK039 co-culture SH" / "analysis_output",
-     "color": "#457B9D", "marker": "s", "exclude": {"r06c07"}},
-    {"id": "Patient #2", "path": BASE / "260130 TPK072 co-culture SH" / "analysis_output",
-     "color": "#2A9D8F", "marker": "^", "exclude": set()},
-    {"id": "Patient #3", "path": BASE / "260116 TPK077 co-culture SH" / "analysis_output",
-     "color": "#E63946", "marker": "o",
-     "exclude": {"r02c03","r02c04","r04c02","r05c02","r05c03","r06c02"}},
-]
+COHORT = "tpk"
 
-VALID_HOURS = [0,4,8,12,16,20,24,28,32,36,40,44,48,72,96,120]
-MAX_HOURS   = float("inf")
+# Populated from plot_config.json — see configure()
+EXPERIMENTS: list = []
+OUTDIR: Path = Path(".")
+VALID_HOURS: list = []
+MAX_HOURS = float("inf")
+
+
+def configure(config_path=None) -> None:
+    """Load experiment definitions and timepoint grid from the JSON config."""
+    global EXPERIMENTS, OUTDIR, VALID_HOURS, MAX_HOURS
+    pc.set_config_path(config_path)
+    EXPERIMENTS = pc.load_cohort(COHORT)
+    OUTDIR = pc.get_outdir(COHORT)
+    tp = pc.get_timepoints(COHORT)
+    VALID_HOURS = tp["valid_hours"]
+    MAX_HOURS   = tp["max_hours"]
+
+
+def xlim() -> tuple[float, float]:
+    """X-axis range derived from the configured timepoint grid."""
+    return (-3, max(VALID_HOURS) + 2)
 
 
 def snap_hour(h):
@@ -47,7 +56,8 @@ def load_exp(exp):
         df = df[~df["position"].isin(exp["exclude"])]
     df = df[df["hours"] <= MAX_HOURS]
     df["hours_bin"] = df["hours"].apply(snap_hour)
-    return df.dropna(subset=["hours_bin", "chemotaxis_index"])
+    df = df.dropna(subset=["hours_bin", "chemotaxis_index"])
+    return df[df["hours_bin"] <= max(VALID_HOURS)]
 
 
 def summarise(df):
@@ -79,7 +89,7 @@ def make_figures(all_data):
         ax.fill_between(x[mask], (y-e)[mask], (y+e)[mask],
                         color=exp["color"], alpha=0.15)
         ax.axhline(0, color="#999", lw=0.8, ls="--", zorder=0)
-        ax.set_xlim(-3, 100); ax.set_ylim(-0.5, 0.5)
+        ax.set_xlim(*xlim()); ax.set_ylim(-0.5, 0.5)
         ax.set_xlabel("Time (h)", fontsize=8)
         ax.set_ylabel("Migration Index", fontsize=8)
         ax.set_title(exp["id"], fontsize=9, fontweight="bold")
@@ -109,7 +119,7 @@ def make_figures(all_data):
                         color=exp["color"], alpha=0.12)
 
     ax.axhline(0, color="#999", lw=0.8, ls="--", zorder=0)
-    ax.set_xlim(-3, 100); ax.set_ylim(-0.5, 0.5)
+    ax.set_xlim(*xlim()); ax.set_ylim(-0.5, 0.5)
     ax.set_xlabel("Time (h)", fontsize=10)
     ax.set_ylabel("Migration Index", fontsize=10)
     ax.legend(fontsize=8, frameon=False, loc="upper left",
@@ -125,17 +135,21 @@ def make_figures(all_data):
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--mini", action="store_true")
-    ap.add_argument("--output-dir", default=None)
+    ap = argparse.ArgumentParser(description=__doc__)
+    pc.add_config_arg(ap)
+    ap.add_argument("--mini", action="store_true",
+                    help="Use analysis_output_mini instead of analysis_output")
+    ap.add_argument("--output-dir", default=None,
+                    help="Override the figure output directory")
     args = ap.parse_args()
+
+    configure(args.plot_config)
 
     if args.mini:
         for exp in EXPERIMENTS:
-            if exp["id"] in ("Patient #1", "Patient #3"):
-                exp["path"] = Path(str(exp["path"]).replace(
-                    "analysis_output", "analysis_output_mini"))
-        MAX_HOURS = 96.0
+            mini = Path(str(exp["path"]).replace("analysis_output", "analysis_output_mini"))
+            if mini.is_dir():
+                exp["path"] = mini
 
     if args.output_dir:
         OUTDIR = Path(args.output_dir)
