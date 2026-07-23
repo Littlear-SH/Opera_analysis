@@ -18,7 +18,7 @@ plots/
   generic/    Generic per-experiment plots (depend on engine/utils)
   schematics/ Method schematic figures
 metadata/    Per-experiment well→condition maps (well_metadata_*.py)
-qc/          QC / verification plot generators
+qc/          QC / verification plot generators, incl. plate montages
 video/       Timelapse & side-by-side movie scripts
 debug/       Ad-hoc debug / one-off helpers
 ```
@@ -28,6 +28,10 @@ Run any script directly, e.g.:
 ```bash
 python plots/shared/plot_tumor_killing_tils.py --plot-config plots/plot_config.json
 python pipelines/run_etratio_pipeline.py
+
+# Experiment-specific scripts take --exp-dir (default: their own experiment)
+python plots/nfat/plot_etratio_results.py --exp-dir "/path/to/experiment"
+python qc/plot_well_montage.py --timepoint last --channels tumor t_cells
 ```
 
 Scripts under `plots/shared`, `plots/cellline`, and `plots/generic` add the
