@@ -1,0 +1,53 @@
+{
+    "_comment": [
+        "260717 BLMgp100 ET ratio SH — 40 wells (r02-r05 x c02-c11), 5 timepoints (0/24/48/72/96 h).",
+        "Channels: ch01 Alexa488=tumor, ch02 Alexa647=cell_death, ch03 DAPI=t_cells, ch04 Alexa568=nfat.",
+        "ch05 = Brightfield, present from 24 h onward only; deliberately NOT analysed.",
+        "row_groups are PROVISIONAL placeholders — the real grouping is not known yet.",
+        "Every metrics CSV keeps the well id in 'position', so groups can be remapped later."
+    ],
+
+    "channel_labels": {
+        "01": "tumor",
+        "02": "cell_death",
+        "03": "t_cells",
+        "04": "nfat"
+    },
+    "channel_labels_0h": {
+        "01": "tumor",
+        "02": "cell_death",
+        "03": "t_cells",
+        "04": "nfat"
+    },
+
+    "row_groups": {
+        "r02": "row_r02",
+        "r03": "row_r03",
+        "r04": "row_r04",
+        "r05": "row_r05"
+    },
+    "row_t_cell_types": {
+        "r02": "nfat_tcell",
+        "r03": "nfat_tcell",
+        "r04": "nfat_tcell",
+        "r05": "nfat_tcell"
+    },
+
+    "position_selection": {
+        "r02": ["c02","c03","c04","c05","c06","c07","c08","c09","c10","c11"],
+        "r03": ["c02","c03","c04","c05","c06","c07","c08","c09","c10","c11"],
+        "r04": ["c02","c03","c04","c05","c06","c07","c08","c09","c10","c11"],
+        "r05": ["c02","c03","c04","c05","c06","c07","c08","c09","c10","c11"]
+    },
+
+    "fallback_rules": {},
+    "comparisons": [],
+
+    "tumor_seg_params": {
+        "thresh_factor":  0.45,
+        "closing_disk":   20,
+        "min_size":       500,
+        "final_dilation": 5,
+        "gaussian_sigma": 2.0
+    }
+}

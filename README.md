@@ -2,6 +2,38 @@
 
 A reusable "skill" for processing and analyzing data from Opera Phenix high-content screening systems.
 
+## Repository layout
+
+```
+engine/      Dataset-agnostic processing & analysis (config-driven).
+             process_opera / generate_masks / watershed / analyze_*_generic / utils
+pipelines/   Per-experiment runners that chain the engine steps (run_*_pipeline.py)
+configs/     Per-experiment channel/well configs (config_*.json)
+plots/
+  plot_config.py / plot_config.json   Shared experiment definitions for plots
+  shared/     Config-driven, reusable plots (take --plot-config)
+  cellline/   Cell-line comparison plots (also config-driven)
+  tpk/        TPK-cohort-specific plots (EXPERIMENTS still inline)
+  nfat/       NFAT reporter plots
+  generic/    Generic per-experiment plots (depend on engine/utils)
+  schematics/ Method schematic figures
+metadata/    Per-experiment well→condition maps (well_metadata_*.py)
+qc/          QC / verification plot generators
+video/       Timelapse & side-by-side movie scripts
+debug/       Ad-hoc debug / one-off helpers
+```
+
+Run any script directly, e.g.:
+
+```bash
+python plots/shared/plot_tumor_killing_tils.py --plot-config plots/plot_config.json
+python pipelines/run_etratio_pipeline.py
+```
+
+Scripts under `plots/shared`, `plots/cellline`, and `plots/generic` add the
+needed sibling dir to `sys.path` at import time, so they work regardless of the
+current working directory.
+
 ## Features
 1.  **Image Processing**: Stitching, Max Projection.
 2.  **Mask Generation**: Tumor (Otsu) and T-cells (DoG + Threshold).
@@ -66,16 +98,16 @@ Plotting scripts (`plot_*.py`) read their experiment definitions from
 ```
 
 ### Reuse on a new experiment
-1. Copy `plot_config.json` → `my_experiment.json`
+1. Copy `plots/plot_config.json` → `my_experiment.json`
 2. Edit `roots`, the cohort entries (dir / colours / excluded wells / row-group names)
    and the `timepoints` grid
 3. Validate that every path resolves:
    ```bash
-   python plot_config.py --plot-config my_experiment.json
+   python plots/plot_config.py --plot-config my_experiment.json
    ```
 4. Run any plot script against it:
    ```bash
-   python plot_tumor_killing_tils.py --plot-config my_experiment.json
+   python plots/shared/plot_tumor_killing_tils.py --plot-config my_experiment.json
    ```
 
 ### Config-driven scripts
